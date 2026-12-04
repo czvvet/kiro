@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, ChevronLeft, ChevronRight, PencilLine, Plus, Smartphone } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, LogOut, PencilLine, Plus, Smartphone } from 'lucide-react'
 import { canPrompt, isIOS, isStandalone, onInstallChange, promptInstall } from './install.js'
 import { COLOR_CHOICES, DEFAULT_SETTINGS, MARK_STYLES, hasAmount } from './plans.js'
 import { PlanMark } from './PlanParts.jsx'
@@ -118,6 +118,8 @@ export default function SettingsPage({
   onEditPlan,
   onAddFixed,
   onBack,
+  account,
+  onLogout,
 }) {
   const catEntries = Object.entries(catBudgets).filter(([, v]) => v > 0)
   const set = (key) => (value) => setSettings({ ...settings, [key]: value })
@@ -226,6 +228,22 @@ export default function SettingsPage({
         </section>
 
         <InstallSection />
+
+        {account && (
+          <section className="card settings-card">
+            <h2 className="card-title">アカウント</h2>
+            <p className="account-email">{account.email}</p>
+            <p className="setting-note">
+              {account.offline
+                ? 'インターネットにつながっていません。記録はこの端末に置いておき、つながったらアカウントに保存します。'
+                : '記録はこのアカウントに保存されます。ほかの端末でも、同じアカウントでログインすると見られます。'}
+            </p>
+            <button className="add-fixed-btn logout-btn" onClick={onLogout}>
+              <LogOut size={16} strokeWidth={2} />
+              ログアウト
+            </button>
+          </section>
+        )}
       </main>
     </>
   )

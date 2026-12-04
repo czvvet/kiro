@@ -1,2 +1,7 @@
 node_modules
 dist
+# データベースのパスワードなどが入るので、Git に上げない
+.env
+.env.*
+!.env.example
+.vercel

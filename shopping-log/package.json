@@ -9,7 +9,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "@paddleocr/paddleocr-js": "^0.4.2",
     "lucide-react": "^1.70.0",
+    "onnxruntime-web": "1.31.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

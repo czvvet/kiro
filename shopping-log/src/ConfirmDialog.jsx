@@ -2,9 +2,11 @@
 // (ブラウザ標準の confirm() は見た目を変えられないため、アプリのデザインに合わせて自前で作る)
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { RotateCcw, Trash2 } from 'lucide-react'
+import { LogOut, RotateCcw, Trash2 } from 'lucide-react'
 
-// ask: { title, message, okLabel, icon: 'trash' | 'undo', onOk } または null
+const ICONS = { trash: Trash2, undo: RotateCcw, logout: LogOut }
+
+// ask: { title, message, okLabel, icon: 'trash' | 'undo' | 'logout', onOk } または null
 export default function ConfirmDialog({ ask, onClose }) {
   // Esc キーでも閉じる
   useEffect(() => {
@@ -15,7 +17,7 @@ export default function ConfirmDialog({ ask, onClose }) {
   }, [ask, onClose])
 
   if (!ask) return null
-  const Icon = ask.icon === 'undo' ? RotateCcw : Trash2
+  const Icon = ICONS[ask.icon] || Trash2
 
   return createPortal(
     <div className="confirm-overlay" onClick={onClose}>

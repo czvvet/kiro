@@ -1,0 +1,79 @@
+<!doctype html>
+<html><body style="margin:0;display:flex">
+<pre id="r" style="font:12px monospace;white-space:pre-wrap;width:380px;margin:0 0 0 8px"></pre>
+<script>
+const out = document.getElementById('r')
+const log = (s) => (out.textContent += s + '\n')
+const step = new URLSearchParams(location.search).get('step')
+const w = (ms) => new Promise((r) => setTimeout(r, ms))
+const errs = []
+const items = (arr) => JSON.stringify(arr.map(([id, name, price]) => ({ id, name, price, quantity: 1, store: '', category: '食費', date: '2026-11-03', time: '', memo: '' })))
+
+;(async () => {
+  if (step === '1') {
+    // ログインの仕組みができる前の記録がある端末
+    localStorage.clear()
+    localStorage.setItem('shopping-log-items', items([['a', '牛乳', 218], ['b', 'パン', 158]]))
+    localStorage.setItem('shopping-log-budget', '30000')
+  }
+  const f = document.createElement('iframe')
+  f.src = '/'; f.style.cssText = 'width:390px;height:844px;border:0;flex:none'
+  document.body.prepend(f)
+  await new Promise((r) => (f.onload = r))
+  f.contentWindow.addEventListener('error', (e) => errs.push(e.message))
+  const d = f.contentDocument
+  const waitFor = async (sel, ms = 15000) => { for (let t = 0; t < ms; t += 200) { const el = d.querySelector(sel); if (el) return el; await w(200) } return null }
+  const setVal = (el, v) => {
+    Object.getOwnPropertyDescriptor(f.contentWindow.HTMLInputElement.prototype, 'value').set.call(el, v)
+    el.dispatchEvent(new f.contentWindow.Event('input', { bubbles: true }))
+  }
+  const server = async () => (await (await fetch('/api/data')).json())
+  const names = () => JSON.parse(localStorage.getItem('shopping-log-items') || '[]').map((i) => i.name).sort().join(',')
+
+  if (step === '1') {
+    log('login form shown=' + !!(await waitFor('.auth-box input[type=email]')))
+    if (new URLSearchParams(location.search).get('shot') === 'login') return log('DONE')
+    ;[...d.querySelectorAll('button')].find((b) => b.textContent.includes('アカウントを作る')).click(); await w(300)
+    setVal(d.querySelector('.auth-box input[type=email]'), 'aina@example.com')
+    setVal(d.querySelector('.auth-box input[type=password]'), 'password123')
+    d.querySelector('.auth-submit').click()
+    log('app shown after register=' + !!(await waitFor('.splash, .page-header')))
+    await w(1500)
+    const s = await server()
+    log('server items=' + JSON.parse(s.data['shopping-log-items'] || '[]').map((i) => i.name).join(','))
+    log('server budget=' + s.data['shopping-log-budget'])
+    log('owner set=' + !!localStorage.getItem('shopping-log-owner') + ' dirty=' + localStorage.getItem('shopping-log-dirty'))
+    // 記録を1件ふやしたことにして、サーバーに送られるか
+    d.querySelector('.splash')?.click(); await w(400)
+  }
+  if (step === '2') {
+    log('logged in after reload (no login form)=' + !!(await waitFor('.splash, .page-header')) + ' items=' + names())
+    // 設定からログアウト
+    d.querySelector('.splash')?.click(); await w(400)
+    d.querySelector('.settings-btn').click(); await w(400)
+    d.querySelector('.logout-btn').click(); await w(300)
+    d.querySelector('.confirm-actions .btn.primary').click()
+    log('login form after logout=' + !!(await waitFor('.auth-box input[type=email]')))
+    log('local data cleared=' + (localStorage.getItem('shopping-log-items') === null && localStorage.getItem('shopping-log-owner') === null))
+    // 別の端末でログインしたつもりで、ログイン前の記録を置いてからログイン → まとめられるか
+    localStorage.setItem('shopping-log-items', items([['c', 'たまご', 238], ['a', '牛乳', 218]]))
+    setVal(d.querySelector('.auth-box input[type=email]'), 'aina@example.com')
+    setVal(d.querySelector('.auth-box input[type=password]'), 'wrongpass1')
+    d.querySelector('.auth-submit').click(); await w(1500)
+    log('wrong password error=' + (d.querySelector('.auth-error')?.textContent || ''))
+    setVal(d.querySelector('.auth-box input[type=password]'), 'password123')
+    d.querySelector('.auth-submit').click()
+    log('app shown after login=' + !!(await waitFor('.splash, .page-header')))
+    await w(1500)
+    log('local items after login=' + names())
+    const s = await server()
+    log('server items=' + JSON.parse(s.data['shopping-log-items'] || '[]').map((i) => i.name).sort().join(','))
+    d.querySelector('.splash')?.click(); await w(400)
+    d.querySelector('.settings-btn').click(); await w(400)
+    d.querySelector('.logout-btn').scrollIntoView({ block: 'center' })
+  }
+  log('errors=' + JSON.stringify(errs))
+  log('DONE')
+})()
+</script>
+</body></html>

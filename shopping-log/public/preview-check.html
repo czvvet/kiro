@@ -1,0 +1,41 @@
+<!doctype html>
+<html><body>
+<pre id="r" style="font:11px monospace;white-space:pre-wrap"></pre>
+<script>
+const out = document.getElementById('r')
+const log = (s) => (out.textContent += s + '\n')
+const errs = []
+localStorage.setItem('shopping-log-plans', '[]')
+localStorage.setItem('shopping-log-items', '[]')
+localStorage.removeItem('shopping-log-receipt-short')
+const w = (ms) => new Promise((r) => setTimeout(r, ms))
+const f = document.createElement('iframe')
+f.src = '/'; f.style.cssText = 'width:390px;height:1400px;border:0'
+document.body.prepend(f)
+f.onload = async () => {
+  f.contentWindow.addEventListener('error', (e) => errs.push(e.message))
+  f.contentWindow.addEventListener('unhandledrejection', (e) => errs.push(String(e.reason)))
+  const ce = f.contentWindow.console.error
+  f.contentWindow.console.error = (...a) => { errs.push(a.map(String).join(' ')); ce(...a) }
+  await w(800)
+  const d = f.contentDocument
+  d.querySelector('.splash')?.click(); await w(500)
+  for (const img of ['t-seria.jpg', 't-lawson.jpg']) {
+    d.querySelector('.receipt-entry').click(); await w(400)
+    const blob = await (await fetch('/' + img)).blob()
+    const input = d.querySelector('.receipt-sheet input[type=file]')
+    const dt = new DataTransfer(); dt.items.add(new File([blob], img, { type: 'image/jpeg' }))
+    input.files = dt.files
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    for (let i = 0; i < 3000; i++) { await w(200); if (d.querySelector('.receipt-list-head') || d.querySelector('.receipt-error')) break }
+    log(img + ' error=' + !!d.querySelector('.receipt-error'))
+    log([...d.querySelectorAll('.receipt-rows li')].map((li) => '  ' + li.querySelector('.receipt-name').value + ' | ' + li.querySelector('.receipt-price').value).join('\n'))
+    log('  store=' + d.querySelector('.receipt-sheet input:not([type])')?.value + ' head=' + d.querySelector('.receipt-list-head')?.textContent)
+    if (d.querySelector('.receipt-list-head')) { d.querySelector('.receipt-sheet .btn.primary').click(); await w(600) }
+    log('  saved=' + JSON.parse(localStorage.getItem('shopping-log-items')).length)
+  }
+  log('errors=' + JSON.stringify(errs).slice(0, 2000))
+  log('DONE')
+}
+</script>
+</body></html>

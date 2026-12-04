@@ -3615,3 +3615,362 @@ span.mascot-svg {
   justify-content: center;
   gap: 6px;
 }
+
+/* ================================================================
+   レシートから記録
+   ================================================================ */
+/* 写真をえらぶ部品は見せず、「写真を撮る・えらぶ」ボタンから開く */
+.sheet input.receipt-file {
+  display: none;
+}
+
+.receipt-tips {
+  margin: 0 0 16px;
+  padding: 12px 14px 12px 30px;
+  border-radius: 14px;
+  background: #fffaf6;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--sub);
+}
+
+.receipt-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 26px 12px;
+  border: 1.5px dashed #e0b9ad;
+  border-radius: 18px;
+  background: #fbefe9;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.receipt-reading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0 18px;
+  text-align: center;
+}
+
+.receipt-thumb {
+  max-width: 120px;
+  max-height: 150px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 4px 14px rgba(70, 45, 32, 0.15);
+}
+
+.receipt-reading-icon {
+  color: var(--accent);
+}
+
+.receipt-reading p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.receipt-reading .receipt-reading-sub {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--sub);
+}
+
+.receipt-bar {
+  width: 80%;
+  height: 8px;
+  margin-top: 12px;
+  border-radius: 999px;
+  background: var(--soft);
+  overflow: hidden;
+}
+
+.receipt-bar div {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+
+.receipt-error {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.receipt-list-head {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.receipt-total-note {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fbefe9;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #8a5a4d;
+}
+
+.receipt-empty {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.receipt-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.receipt-rows li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.receipt-rows li.is-off .receipt-name,
+.receipt-rows li.is-off .receipt-price,
+.receipt-rows li.is-off .receipt-yen {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.sheet .receipt-rows input[type='checkbox'] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  accent-color: var(--accent);
+}
+
+.sheet .receipt-rows .receipt-name,
+.sheet .receipt-rows .receipt-price {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.sheet .receipt-rows .receipt-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.sheet .receipt-rows .receipt-price {
+  flex: 0 0 82px;
+  width: 82px;
+  text-align: right;
+}
+
+.receipt-yen {
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.receipt-del {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  color: #8a7468;
+  cursor: pointer;
+}
+
+.receipt-add {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 10px 0 0;
+}
+
+.receipt-raw-btn {
+  display: block;
+  margin: 10px 0 0;
+  font-size: 12px;
+}
+
+.receipt-raw {
+  max-height: 180px;
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  overflow: auto;
+  border-radius: 12px;
+  background: #fffaf6;
+  font-size: 11.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  color: var(--sub);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+}
+
+/* ホーム: 「買い物を記録する」の下の、レシートから記録するボタン */
+.receipt-entry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin: -12px 0 22px;
+  padding: 10px;
+  font-size: 14px;
+}
+
+/* レシート: 品名を短くするチェック */
+.sheet .toggle.receipt-short {
+  margin: 0 0 10px;
+}
+
+/* ================================================================
+   ログイン・新規登録の画面
+   ================================================================ */
+.auth {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+
+.auth-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 380px;
+  padding: 28px 22px 22px;
+  border-radius: 24px;
+  background: #fffaf6;
+  box-shadow: 0 10px 30px rgba(70, 45, 32, 0.1);
+}
+
+.auth-box label {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6e5a50;
+}
+
+.auth-box label small {
+  margin-left: 4px;
+  font-weight: 400;
+  color: var(--sub);
+}
+
+.auth-box input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.auth-box input:focus {
+  outline: none;
+  border-color: #d9a597;
+  box-shadow: 0 0 0 3px rgba(185, 74, 56, 0.1);
+}
+
+.auth-eyebrow {
+  margin: 10px 0 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--sub);
+}
+
+.auth-title {
+  margin: 4px 0 0;
+  font-family: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+
+.auth-note {
+  margin: 8px 0 4px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  text-align: center;
+  color: var(--sub);
+}
+
+.auth-error {
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fbefe9;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--accent);
+}
+
+.auth-submit {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.auth-switch {
+  margin-top: 14px;
+  font-size: 13px;
+}
+
+.auth-loading p {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--sub);
+}
+
+/* 設定: アカウント */
+.account-email {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.logout-btn {
+  margin-top: 4px;
+}

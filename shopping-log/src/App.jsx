@@ -19,13 +19,15 @@ import {
   Target,
   Utensils,
 } from 'lucide-react'
-import { Search, Settings as SettingsIcon, X } from 'lucide-react'
+import { ScanText, Search, Settings as SettingsIcon, X } from 'lucide-react'
+import ReceiptImport from './ReceiptImport.jsx'
 import Dog, { EmptyState } from './Dog.jsx'
 import Splash from './Splash.jsx'
 import BarChart, { shortYen } from './BarChart.jsx'
 import { DateField, SelectField, TimeField } from './Pickers.jsx'
 import { PlanMark, PlanRow } from './PlanParts.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
+import { saveLocal } from './cloud.js'
 import SettingsPage from './SettingsPage.jsx'
 import {
   PLANS_KEY,
@@ -310,7 +312,8 @@ function MonthSelect({ month, onChange }) {
   )
 }
 
-export default function App() {
+// account: ログインしているアカウント { email }、onLogout: ログアウト(失敗したらエラーを投げる)
+export default function App({ account, onLogout }) {
   const [items, setItems] = useState(loadItems)
   const [tab, setTab] = useState('home')
   const [form, setForm] = useState(emptyForm)
@@ -335,7 +338,7 @@ export default function App() {
   const [catBudgetForm, setCatBudgetForm] = useState(null) // 入力画面(null なら閉じている)
 
   useEffect(() => {
-    localStorage.setItem(CAT_BUDGET_KEY, JSON.stringify(catBudgets))
+    saveLocal(CAT_BUDGET_KEY, JSON.stringify(catBudgets))
   }, [catBudgets])
   const [pendingCheck, setPendingCheck] = useState(null) // 金額を入れたら買ったことにする予定
   const [ask, setAsk] = useState(null) // 削除などの確認画面(null なら閉じている)
@@ -343,29 +346,45 @@ export default function App() {
   // 記録を押したときに出す、中身を見るだけの画面(編集は「編集する」から)
   const [viewId, setViewId] = useState(null)
   const viewItem = viewId ? items.find((i) => i.id === viewId) : null
+  const [showReceipt, setShowReceipt] = useState(false) // レシートから記録する画面
+  const saveReceipt = (list, { date, store, category }) => {
+    const added = list.map((r) => ({
+      id: newId(),
+      name: r.name,
+      price: r.price,
+      quantity: 1,
+      store,
+      category,
+      date,
+      time: '',
+      memo: '',
+    }))
+    setItems((prev) => [...added, ...prev])
+    setMonth(date.slice(0, 7))
+    setShowReceipt(false)
+  }
   const [reviewClosed, setReviewClosed] = useState(() => localStorage.getItem(REVIEW_CLOSED_KEY) || '')
   const closeReview = (m) => {
-    localStorage.setItem(REVIEW_CLOSED_KEY, m)
+    saveLocal(REVIEW_CLOSED_KEY, m)
     setReviewClosed(m)
   }
   const closeAsk = useCallback(() => setAsk(null), [])
 
   useEffect(() => {
-    localStorage.setItem(PLANS_KEY, JSON.stringify(plans))
+    saveLocal(PLANS_KEY, JSON.stringify(plans))
   }, [plans])
 
   useEffect(() => {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
+    saveLocal(SETTINGS_KEY, JSON.stringify(settings))
   }, [settings])
 
   useEffect(() => {
-    if (budget > 0) localStorage.setItem(BUDGET_KEY, String(budget))
-    else localStorage.removeItem(BUDGET_KEY)
+    saveLocal(BUDGET_KEY, budget > 0 ? String(budget) : null)
   }, [budget])
 
-  // 変更があるたびにブラウザに保存
+  // 変更があるたびにブラウザに保存し、少しあとでアカウント(データベース)にも送る
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
+    saveLocal(STORAGE_KEY, JSON.stringify(items))
   }, [items])
 
   const monthItems = useMemo(
@@ -923,6 +942,10 @@ export default function App() {
               <Plus size={20} strokeWidth={2} />
               買い物を記録する
             </button>
+            <button className="link-btn receipt-entry" onClick={() => setShowReceipt(true)}>
+              <ScanText size={16} />
+              レシートから記録する
+            </button>
 
             {pendingDue.length > 0 && (
               <section className="due-card" aria-label="まだ完了してない予定">
@@ -1280,6 +1303,25 @@ export default function App() {
           // 固定費は毎月くり返す予定として、カテゴリ「固定費」で追加する
           onAddFixed={() => setPlanForm({ ...emptyPlan(today()), repeat: true, category: '固定費' })}
           onBack={() => setTab('home')}
+          account={account}
+          onLogout={() =>
+            setAsk({
+              title: 'ログアウトしますか?',
+              message: '記録はアカウントに保存されています。もう一度ログインすると、また見られます。',
+              okLabel: 'ログアウト',
+              icon: 'logout',
+              onOk: () =>
+                onLogout().catch((err) =>
+                  setAsk({
+                    title: 'ログアウトできませんでした',
+                    message: err.message,
+                    okLabel: 'とじる',
+                    icon: 'logout',
+                    onOk: () => {},
+                  }),
+                ),
+            })
+          }
         />
       )}
 
@@ -1515,6 +1557,15 @@ export default function App() {
             </div>
           </form>
         </div>
+      )}
+
+      {showReceipt && (
+        <ReceiptImport
+          categories={CATEGORIES}
+          onClose={() => setShowReceipt(false)}
+          onSave={saveReceipt}
+          knownNames={[...new Set(items.map((i) => i.name))]}
+        />
       )}
 
       {viewItem && (
